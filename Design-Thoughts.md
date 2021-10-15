@@ -37,13 +37,41 @@ We shouldn't have `live_src` adapt itself.
 Either we adapt the store (see later) or, at the very least, we do this work in the middleware:
 
 ```python
-live_kvs = map(item2kv, live_src)
+from typing import Iterable, Callable, Any, Tuple
+
+Items2Kvs = Callable[[Iterable[Item]], Iterable[Tuple[KT, VT]]]
+Items2Kvs.__doc__ = "Function transforming an iterable of items to an iterable of (key, value) pairs"
+
+items2kvs: Items2Kvs = enumerate  # a nice default for any stream
+live_kvs = items2kvs(live_src)
 store.update(live_kvs) 
 ```
 
-Critique: We wouldn't really use a mapping in the full sense (don't need/have a `__len__` or `__contains__`, just 
-a `__iter__` and `__getitem__`). 
+Tip: If you have a (single-to-single) `item2kv` function, you can "iterize" it like this:
+```
+items2kvs = functools.partial(map, item2kv)
+```
 
+Another useful `Items2Kvs`:
+
+```python
+from time import time, sleep
+
+def add_time(iterable):
+    for item in iterable:
+        yield time(), item
+
+# Try it with
+def add_delay(iterable, pre_delay_s=0.5, post_delay_s=0.5):
+    for item in iterable:
+        sleep(pre_delay_s)
+        yield item
+        sleep(post_delay_s)
+
+it = add_time(add_delay(range(5)))
+for x in it:
+    print(x)
+```
 
 If instead we adapted the store to receive a stream of items, 
 it would make sense for the store to have a `extend` method 
@@ -76,11 +104,17 @@ map(store, live_src)
 
 # live_src consumers
 
+Storing a live data stream is only one example of what we might want to do with the live data: 
+One amongst possibly several other live data _consumers_. 
+How should the more general setting be organized.
 
+Considerations:
+- Should `live_src` be an object with multiple reading consumers (consumers pull data from it), or an iterable that's pushed to the consumers.
+- Should the consumption be a parallel/async thing, or serial?
+- Should consumers be able to write on `live_src` as well?
 
 ```python
-
-
+live_src
 ```
 
 
