@@ -28,7 +28,10 @@ store.update(live_src)
 
 ### live_src is a non-mapping iterable (e.g. stream of "slabs" of data)
 
-Of course, we can transform a non-mapping iterable `live_src` to be a mapping, then use `update`. 
+`live_src` doesn't have to be a mapping for `update` to work. 
+An iterable of `(key, value)` pairs would suffice. 
+So one solution is to transform `live_src` to be such a key-value iterable then use `update`. 
+
 Transforming a stream into a mapping is here only meant to service the store's concern. 
 We shouldn't have `live_src` adapt itself. 
 Either we adapt the store (see later) or, at the very least, we do this work in the middleware:
