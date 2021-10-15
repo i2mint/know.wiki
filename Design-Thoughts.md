@@ -73,6 +73,8 @@ for x in it:
     print(x)
 ```
 
+## Other options
+
 If instead we adapted the store to receive a stream of items, 
 it would make sense for the store to have a `extend` method 
 (see [dol.appendable](https://github.com/i2mint/dol/blob/master/dol/appendable.py) for tools to do that):
@@ -111,7 +113,7 @@ How should the more general setting be organized.
 Considerations:
 - Should `live_src` be an object with multiple reading consumers (consumers pull data from it), or an iterable that's pushed to the consumers.
 - Should the consumption be a parallel/async thing, or serial?
-- Should consumers be able to write on `live_src` as well?
+- Should consumers be able to "write" on `live_src` as well? (It's important to note: We don't mean write on the buffer that the original sources (sensors) wrote on. The `live_src` is a wrapper of the original streamed data offering the possibility to write in a separate space (but offering a uniform view of both raw stream data, and new streams.
 
 Consider the following code:
 
