@@ -12,32 +12,67 @@ with contexts:
 
 # live_src storage interface options
 
-Assuming everything that should be in a context is in a context, we have several choices to source-to-store only:
+In the following code we're assuming everything that should be in a context is in a context, 
+we have several choices to source-to-store only.
 
-## live_src is a non-mapping iterable
+Note: Tools/ideas for this in [dol.appendable](https://github.com/i2mint/dol/blob/master/dol/appendable.py).
 
-If `live_src` is an iterable, it could make sense to use `extend`:
+## storing live_src data
+
+### live_src is a mapping
+If `live_src` is a mapping, we're just copying data from `live_src` to `store`, so the appropriate instruction would be:
+
+```python 
+store.update(live_src)
+```
+
+### live_src is a non-mapping iterable (e.g. stream of "slabs" of data)
+
+Of course, we can transform a non-mapping iterable `live_src` to be a mapping, then use `update`. 
+Transforming a stream into a mapping is here only meant to service the store's concern. 
+We shouldn't have `live_src` adapt itself. 
+Either we adapt the store (see later) or, at the very least, we do this work in the middleware:
 
 ```python
-store.extend(live_src)  # this 
+live_kvs = map(item2kv, live_src)
+store.update(live_kvs) 
+```
+
+Critique: We wouldn't really use a mapping in the full sense (don't need/have a `__len__` or `__contains__`, just 
+a `__iter__` and `__getitem__`). 
+
+
+If instead we adapted the store to receive a stream of items, 
+it would make sense for the store to have a `extend` method 
+(see [dol.appendable](https://github.com/i2mint/dol/blob/master/dol/appendable.py) for tools to do that):
+
+```python
+store.extend(live_src)
 ```
 
 Critique: An extend is never destructive. If updating `store` with the `live_src` feed could have the effect 
 of replacing some values of existing keys, `extend` may be less appropriate. 
 
-`update` would be more appropriate, but only if both store and live_src are mapping-like. 
-Both mappings and sets have an update, and they both replace in some sense, but it gets muddy so we might avoid that.
+How about `update` here too?
+Both mappings and sets have an update, and they both replace in some sense, but lines are a bit blurred there so we might avoid that.
 
 One could also consider `store += live_src`, but again, `+` is ambiguous, so is this a good option. 
 
 In the context of live stream storage, we usually index by strictly monotonous time, so we shouldn't ever have to replace anything in `store`.
 For that reason, `extend` seems appropriate enough. 
 
+## Misc
+
+Another option, that would hide the details of "is it a mapping or a non-mapping iterable"?
 
 ```python
-
-
+# add a `__call__` to `store` and do:
+map(store, live_src)
 ```
+
+
+# live_src consumers
+
 
 
 ```python
