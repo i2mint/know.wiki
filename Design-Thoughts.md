@@ -113,30 +113,23 @@ Considerations:
 - Should the consumption be a parallel/async thing, or serial?
 - Should consumers be able to write on `live_src` as well?
 
-```python
-live_src
-```
-
+Consider the following code:
 
 ```python
+from dataclasses import dataclass
+from typing import Iterable, Callable
 
-
+@dataclass
+class MultiConsumer:
+    consumers: Iterable[Callable]
+    
+    def __call__(self, *args, **kwargs):
+        for consumer in self.consumers:
+            consumer(*args, **kwargs)
 ```
 
+This could be used 
+- To push live data items to all consumers in one call: Here, a `MultiConsumer` instance would be called in a loop
+- To give all consumers the live object from which they'd pull data according to their own rules: Here, each consumer would be called once
+- consumers could be blocking or detached
 
-```python
-
-
-```
-
-
-```python
-
-
-```
-
-
-```python
-
-
-```
