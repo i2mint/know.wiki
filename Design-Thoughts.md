@@ -10,6 +10,8 @@ with contexts:
    live_src # is in the enter now! -- don't even need to do a contexts.live_src!
 ```
 
+Now available (as `ContextFanout`) in [i2.multi_object](https://github.com/i2mint/i2/blob/master/i2/multi_object.py).
+
 # live_src storage interface options
 
 In the following code we're assuming everything that should be in a context is in a context, 
@@ -134,4 +136,26 @@ This could be used
 - To push live data items to all consumers in one call: Here, a `MultiConsumer` instance would be called in a loop
 - To give all consumers the live object from which they'd pull data according to their own rules: Here, each consumer would be called once
 - consumers could be blocking or detached
+
+Now available (as `FuncFanout`) in [i2.multi_object](https://github.com/i2mint/i2/blob/master/i2/multi_object.py).
+
+A `multi_streams` object can be the layer we talk to to get our stream data. 
+
+Perhaps we should separate the way we consume the streams to generate slabs (`walk`) over:
+
+```python
+slabs = walk(multi_streams)
+for slab in slabs:
+    for consumer in consumers:
+        consumer(slab)
+```
+
+In some cases though, we may want to have the consumers decide how and when they need to read from the streams. 
+They may also need to write some (different) streams of their own. 
+In this case we may want to just launch a bunch of non blocking services that 
+
+```python
+process_info = [launch(consumer, multi_streams) for consumer in consumers]
+monitor(process_info)  # to monitor and possibly kill, the processes
+```
 
