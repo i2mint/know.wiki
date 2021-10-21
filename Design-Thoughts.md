@@ -12,6 +12,7 @@ with contexts:
 
 Now available (as `ContextFanout`) in [i2.multi_object](https://github.com/i2mint/i2/blob/master/i2/multi_object.py).
 
+
 # live_src storage interface options
 
 In the following code we're assuming everything that should be in a context is in a context, 
@@ -106,16 +107,16 @@ map(store, live_src)
 ```
 
 
-# live_src consumers
+# live_src services
 
 Storing a live data stream is only one example of what we might want to do with the live data: 
-One amongst possibly several other live data _consumers_. 
+One amongst possibly several other live data _services_. 
 How should the more general setting be organized.
 
 Considerations:
-- Should `live_src` be an object with multiple reading consumers (consumers pull data from it), or an iterable that's pushed to the consumers.
+- Should `live_src` be an object with multiple reading services (services pull data from it), or an iterable that's pushed to the services.
 - Should the consumption be a parallel/async thing, or serial?
-- Should consumers be able to "write" on `live_src` as well? (It's important to note: We don't mean write on the buffer that the original sources (sensors) wrote on. The `live_src` is a wrapper of the original streamed data offering the possibility to write in a separate space (but offering a uniform view of both raw stream data, and new streams.
+- Should services be able to "write" on `live_src` as well? (It's important to note: We don't mean write on the buffer that the original sources (sensors) wrote on. The `live_src` is a wrapper of the original streamed data offering the possibility to write in a separate space (but offering a uniform view of both raw stream data, and new streams.
 
 Consider the following code:
 
@@ -124,18 +125,18 @@ from dataclasses import dataclass
 from typing import Iterable, Callable
 
 @dataclass
-class MultiConsumer:
-    consumers: Iterable[Callable]
+class MultiService:
+    services: Iterable[Callable]
     
     def __call__(self, *args, **kwargs):
-        for consumer in self.consumers:
-            consumer(*args, **kwargs)
+        for service in self.services:
+            service(*args, **kwargs)
 ```
 
 This could be used 
-- To push live data items to all consumers in one call: Here, a `MultiConsumer` instance would be called in a loop
-- To give all consumers the live object from which they'd pull data according to their own rules: Here, each consumer would be called once
-- consumers could be blocking or detached
+- To push live data items to all services in one call: Here, a `MultiService` instance would be called in a loop
+- To give all services the live object from which they'd pull data according to their own rules: Here, each service would be called once
+- services could be blocking or detached
 
 Now available (as `FuncFanout`) in [i2.multi_object](https://github.com/i2mint/i2/blob/master/i2/multi_object.py).
 
@@ -146,16 +147,16 @@ Perhaps we should separate the way we consume the streams to generate slabs (`wa
 ```python
 slabs = walk(multi_streams)
 for slab in slabs:
-    for consumer in consumers:
-        consumer(slab)
+    for service in services:
+        service(slab)
 ```
 
-In some cases though, we may want to have the consumers decide how and when they need to read from the streams. 
+In some cases though, we may want to have the services decide how and when they need to read from the streams. 
 They may also need to write some (different) streams of their own. 
 In this case we may want to just launch a bunch of non blocking services that 
 
 ```python
-process_info = [launch(consumer, multi_streams) for consumer in consumers]
+process_info = [launch(service, multi_streams) for service in services]
 monitor(process_info)  # to monitor and possibly kill, the processes
 ```
 
