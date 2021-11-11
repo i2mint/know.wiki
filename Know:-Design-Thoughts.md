@@ -103,7 +103,9 @@ Another option, that would hide the details of "is it a mapping or a non-mapping
 
 ```python
 # add a `__call__` to `store` and do:
-map(store, live_src)
+for slab in live_src:
+    store(slab)
+# i.e. this pattern: map(store, live_src)
 ```
 
 
