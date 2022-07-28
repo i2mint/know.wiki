@@ -1,7 +1,7 @@
 # User stories
 
 * As an **engineer**, I want to hook my **sensors** up in a system that will allow me to **view and store the data streams** so that I can **validate** things are working.
-* As a **developer**, I want to make **new apps or features available** to others (e.g. other developers, manager, QA, client) in the form they need it in (e.g. CLI, web service, graphical interface) **quickly and consistently**, so they can start using it and **give me feedback **that will inform my next steps.
+* As a **developer**, I want to make **new apps or features available** to others (e.g. other developers, manager, QA, client) in the form they need it in (e.g. CLI, web service, graphical interface) **quickly and consistently**, so they can start using it and **give me feedback** that will inform my next steps.
 * As a **data analyst**, I want to easily **find and access data** so I can **focus on my analysis**.
 * As a **sales person**, I want to **automate** my analyst’s report generation so I **can sell at scale**.
 * As a **manager**, I want to quickly create a scaffold of a POC that my team can **efficiently work on**, so I can get the **POC in the hands of clients quickly**.
