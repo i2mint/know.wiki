@@ -1,3 +1,40 @@
+# Two facades to stream calculus
+
+We propose here two simple but powerful interfaces for the problem of reading and writing multi-channel streams. 
+
+## SlabsIter
+
+Here we view the stream as an iterable of "slabs" of data for a given interval of time. 
+A sequence of slabs might look like this:
+
+```
+{'bt': 1000, 'tt': 1100, 'switch': 'off', 'audio_bytes': <bytes>, ...}
+...
+{'bt': 2200, 'tt': 2250, 'switch': 'on', 'audio_bytes': <bytes>, 'video_bytes': <bytes>, ...}
+...
+```
+
+where the keys represent "channels" of information that could be of any type (categorical, numerical,...) or nature (time index, state, sensor information). 
+The intervals of time don't have to be regular in size or step, nor do the channels have to be fix. 
+On the other hand, two useful conventions might be:
+* the data carried by a slab is relevant to that interval of time **in some well defined way**
+* the corresponding intervals of time are strictly increasing **in some well defined interval ordering metric**
+
+The role of `SlabsIter` is both to source the stream and specify what to do with it, computing "stuff" on the way (in effect, creating further stream channels) and ending up with some target data services (storage, visualization, etc.)
+
+## The Matrix
+
+Allow one to use the form
+
+```
+streams[channel_index, time_index]
+```
+
+for reading and writing streams. 
+
+Sure one could stretch the use of `SlabsIter` far, using buffers and such, but for some use cases, being able to address channels and time directly (and simply) will lead to cleaner code.
+
+
 # Tooling
 
 ## Contexts
