@@ -26,7 +26,8 @@ On the other hand, two useful conventions might be:
 The role of `SlabsIter` is both to source the stream and specify what to do with it, computing "stuff" on the way (in effect, creating further stream channels) and ending up with some target data services (storage, visualization, etc.). 
 
 We can view the live signal source as publishers and services (e.g. storage, visualization) that consume the data as subscribers. 
-This was the initial direction our architectural thinking took (see [Appendix: Thoughts on live_src storage interface options] and [Appendix: Thoughts on `live_src` services]).
+This was the initial direction our architectural thinking took (see [Appendix: Thoughts on live_src storage interface options](https://github.com/otosense/know/wiki/Know:-Design-Thoughts#appendix-thoughts-on-live_src-storage-interface-options
+) and [Appendix: Thoughts on `live_src` services](https://github.com/otosense/know/wiki/Know:-Design-Thoughts#appendix-thoughts-on-live_src-services)).
 
 Though the publisher-subscriber pattern can be useful here, the way `SlabsIter` does it is to consider the whole system as connected function of a [DAG (computational Directed Acyclic Graph)](https://en.wikipedia.org/wiki/Directed_acyclic_graph). 
 
