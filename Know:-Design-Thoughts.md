@@ -50,12 +50,9 @@ with contexts:
 Now available (as `ContextFanout`) in [i2.multi_object](https://github.com/i2mint/i2/blob/master/i2/multi_object.py).
 
 
-# live_src storage interface options
+# Appendix: Thoughts on live_src storage interface options
 
-In the following code we're assuming everything that should be in a context is in a context, 
-we have several choices to source-to-store only.
-
-Note: Tools/ideas for this in [dol.appendable](https://github.com/i2mint/dol/blob/master/dol/appendable.py).
+The following assumes `live_src` is some kind of container (probably an iterable or iterator) that provides the connection to the live data we  want to store. 
 
 ## storing live_src data
 
@@ -116,7 +113,7 @@ for x in it:
 ## Other options
 
 If instead we adapted the store to receive a stream of items, 
-it would make sense for the store to have a `extend` method 
+it would make sense for the store to have an `extend` method 
 (see [dol.appendable](https://github.com/i2mint/dol/blob/master/dol/appendable.py) for tools to do that):
 
 ```python
@@ -127,12 +124,12 @@ Critique: An extend is never destructive. If updating `store` with the `live_src
 of replacing some values of existing keys, `extend` may be less appropriate. 
 
 How about `update` here too?
-Both mappings and sets have an update, and they both replace in some sense, but lines are a bit blurred there so we might avoid that.
+Both mappings and sets have an update, and they both are able to "replace" in some sense, but lines are a bit blurred there so we might avoid that.
 
-One could also consider `store += live_src`, but again, `+` is ambiguous, so is this a good option. 
+One could also consider `store += live_src`, but again, `+` is ambiguous, so is this a good option?
 
 In the context of live stream storage, we usually index by strictly monotonous time, so we shouldn't ever have to replace anything in `store`.
-For that reason, `extend` seems appropriate enough. 
+For that reason, `extend` might be appropriate enough. 
 
 ## Misc
 
@@ -145,12 +142,11 @@ for slab in live_src:
 # i.e. this pattern: map(store, live_src)
 ```
 
+# Appendix: Thoughts on `live_src` services
 
-# live_src services
-
-Storing a live data stream is only one example of what we might want to do with the live data: 
+Storing a live data stream is **only one** example of what we might want to do with the live data: 
 One amongst possibly several other live data _services_. 
-How should the more general setting be organized.
+How should the more general setting be organized?
 
 Considerations:
 - Should `live_src` be an object with multiple reading services (services pull data from it), or an iterable that's pushed to the services.
