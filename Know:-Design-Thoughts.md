@@ -4,7 +4,8 @@ We propose here two simple but powerful interfaces for the problem of reading an
 
 ## SlabsIter
 
-Here we view the stream as an iterable of "slabs" of data for a given interval of time. 
+Here we view the stream as an iterable of "slabs" of data.
+A slab is the data for a given interval of time. 
 A sequence of slabs might look like this:
 
 ```
@@ -15,14 +16,26 @@ A sequence of slabs might look like this:
 ```
 
 where the keys represent "channels" of information that could be of any type (categorical, numerical,...) or nature (time index, state, sensor information). 
-The intervals of time don't have to be regular in size or step, nor do the channels have to be fix. 
+
+The intervals of time are not necessarily regular in size or step, 
+nor do the channels have to be fix -- though of course, any regularity is good to know and allows for some optimizations and code simplifications.
 On the other hand, two useful conventions might be:
 * the data carried by a slab is relevant to that interval of time **in some well defined way**
 * the corresponding intervals of time are strictly increasing **in some well defined interval ordering metric**
 
-The role of `SlabsIter` is both to source the stream and specify what to do with it, computing "stuff" on the way (in effect, creating further stream channels) and ending up with some target data services (storage, visualization, etc.)
+The role of `SlabsIter` is both to source the stream and specify what to do with it, computing "stuff" on the way (in effect, creating further stream channels) and ending up with some target data services (storage, visualization, etc.). 
 
-## The Matrix
+We can view the live signal source as publishers and services (e.g. storage, visualization) that consume the data as subscribers. 
+This was the initial direction our architectural thinking took (see [Appendix: Thoughts on live_src storage interface options] and [Appendix: Thoughts on `live_src` services]).
+
+Though the publisher-subscriber pattern can be useful here, the way `SlabsIter` does it is to consider the whole system as connected function of a [DAG (computational Directed Acyclic Graph)](https://en.wikipedia.org/wiki/Directed_acyclic_graph). 
+
+This DAG view unifies both publishers, subscribers, and any intermediates as functions.
+The root functions are "stream readers" (or "cursor functions") that each either provide the next piece of data for the channel(s) they control, or a sentinel indicating that there's no new data. Together, what these root functions provide is a "slab". 
+The other functions could be considered to be the services, or simply helper functions that enable the flow information that ends up in a service.
+
+
+## FlowMatrix
 
 Allow one to use the form
 
@@ -32,10 +45,15 @@ streams[channel_index, time_index]
 
 for reading and writing streams. 
 
-Sure one could stretch the use of `SlabsIter` far, using buffers and such, but for some use cases, being able to address channels and time directly (and simply) will lead to cleaner code.
+Though one could stretch the use of `SlabsIter` far, using buffers and such, and indeed, this iterative process is what may be happening behind the scenes -- but for some use cases, being able to address channels and time directly (and simply) will lead to cleaner code.
+
+`SlabsIter` is useful in when we can think of the process from an iterative one-slab-at-a-time flow. 
+Think [imperative programming](https://en.wikipedia.org/wiki/Imperative_programming) within a same iteration time-slice.
+`FlowMatrix` is useful when it's more convenient to think of the process as a set of functions connecting (channels × interval) datas -- this makes it easier to express relations that would otherwise require some more complex buffer engineering to create computational relations in time.
+More like [declarative programming](https://en.wikipedia.org/wiki/Declarative_programming) within a (possibly larger) time frame.
 
 
-# Tooling
+# Some tooling
 
 ## Contexts
 
