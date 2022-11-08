@@ -1,11 +1,67 @@
-
 User can…
 
-# Simple examples
+# Towards a full-fledge Audio ML GUI
 
-**The Jack**: Upload a wav file and view a stroll-outlier “playable” score graph of the file, using a model that was learned from the file itself. (“Playable graph” means that we can play the sound, with a time-synched cursor moving horizontally on the graph with the sound.) 
+## Base Audio Analytics
 
-(Slight Generalization: Create audio data collection, build and save models, run models on audio data, view results on “playable” graph). 
+The simple version (using only defaults):
+* select local waveform (from `.wav` file) only
+* visualize model outputs (the standard timing table or, if time permits, a graph). 
+
+We'll use a fixed size chunker with `chk_size=2048` & `chk_step=2048` as our chunker and `std(abs(chk))` as our "model". 
+It corresponds to a series of audio "volumes".
+
+## Choosing a model
+
+The essential part of `Base Audio Analytics` above is a "waveform function" that gets us from the waveform to a time series of 
+numbers corresponding to the model outputs on a series of chunks of the input waveform. 
+This function was the aggregate of a `chunker`, which segmented the audio, and a "chunk function" which was applied to the chunks. 
+
+Here, we'll add the ability to select a "waveform function" from a list of options. 
+* select
+  * local waveform (from `.wav` file) only
+  * waveform function
+* visualize output
+
+## Auto Audio Anomaly ML
+
+ML stands for "Machine Learning". Learning means parametrizing the "model" (function) automatically based on data. 
+
+We don't have any of that above, so let's include it now:
+
+* select local waveform (from `.wav` file) only
+* visualize output of anomaly scores for the waveform, with a model learned from this waveform
+
+## Uploading Audio
+
+This is an orthogonal feature we could introduce at any point of our incremental journey: 
+The ability to "upload" not one, but several waveforms, which can then **be selected as a separate concern** to perform
+Upload is in quotes because this could mean actually making a copy of some file(s) in a separate (local or remote) system, 
+or it could simply mean recording a reference to the file(s) for easy selection later. 
+
+* upload audio (.wav files only, for now)
+* view the collection of "uploaded" wav files (for example, a list of file names, or paths)
+* select single item (file) and view information and/or graph about it
+
+Note: This uploading audio GUI is one instance of a very general and useful problem pattern: Store CRUD.
+
+Note: The "viewing information" part of this use case can be generalized by "apply function to item" (key and/or value). 
+
+
+## Parametrized Audio Anomaly ML
+
+
+
+* upload audio (only .wav files for now)
+* view waveforms (select and view information and/or graph)
+* learn model (select, or use default, chunker, featurizer and learner and name of learned model)
+* apply model
+* make (i.e. parametrize) chunkers, featurizers, and learners
+* visualize the results (the standard timing table or, if time permits, a graph). 
+* system (web app) returns to UI the three most anomalous segments of that wave file
+
+
+Create audio data collection, build and save models, run models on audio data, view results on “playable” graph). 
 
 
 # Acquiring data
