@@ -8,7 +8,7 @@ The simple version (using only defaults):
 * select local waveform (from `.wav` file) only
 * visualize model outputs (the standard timing table or, if time permits, a graph). 
 
-We'll use a fixed size chunker with `chk_size=2048` & `chk_step=2048` as our chunker and `std(abs(chk))` as our "model". 
+We'll use a fixed size chunker with `chk_size=2048` & `chk_step=2048` as our chunker and `std(chk)` as our "model". 
 It corresponds to a series of audio "volumes".
 
 ## Choosing a model
