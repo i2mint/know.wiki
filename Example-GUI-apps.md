@@ -11,6 +11,10 @@ The simple version (using only defaults):
 We'll use a fixed size chunker with `chk_size=2048` & `chk_step=2048` as our chunker and `std(chk)` as our "model". 
 It corresponds to a series of audio "volumes".
 
+Refs:
+* [Multi-dimensional Time-series Visualization and exploration](https://github.com/otosense/oui/issues/13)
+* [Multi Time Vis Components](https://github.com/otosense/oui/tree/master/oui/multi_time_vis)
+
 ## Choosing a model
 
 The essential part of `Base Audio Analytics` above is a "waveform function" that gets us from the waveform to a time series of 
