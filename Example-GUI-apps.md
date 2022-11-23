@@ -12,6 +12,8 @@ We'll use a fixed size chunker with `chk_size=2048` & `chk_step=2048` as our chu
 It corresponds to a series of audio "volumes". Note that functionally, there's no model; just a function whose input is a 
 
 This base case is a tiny instance of a more general pattern. 
+Read more about this in the ["Discussion about the more general GUI space"](https://github.com/otosense/know/wiki/Example-GUI-apps#discussion-about-the-more-general-gui-space) section below
+
 ## Choosing a model
 
 The essential part of `Base Audio Analytics` above is a "waveform function" that gets us from the waveform to a time series of 
