@@ -2,14 +2,57 @@ User can…
 
 # Towards a full-fledge Audio ML GUI
 
-## Base Audio Analytics
+## Base
 
-The simple version (using only defaults):
+Let's start with dead-simple functionality:
 * select local waveform (from `.wav` file) only
-* visualize model outputs (the standard timing table or, if time permits, a graph). 
+* get a visualization of "model" outputs (the standard timing table or, if time permits, a graph). 
 
 We'll use a fixed size chunker with `chk_size=2048` & `chk_step=2048` as our chunker and `std(chk)` as our "model". 
-It corresponds to a series of audio "volumes".
+It corresponds to a series of audio "volumes". Note that functionally, there's no model; just a function whose input is a 
+
+Note that this simple version is an instance of a more general use case that can be carried out in many different ways. 
+Let's call this the "Get Audio Analytics" story, defined as:
+* select audio source
+* select analytics component (or use default)
+* get results of applying analytics component to audio
+
+Audio source:
+* single (persisted) waveform (formats often encountered; WAV, PCM, CSV)
+* live from sensor (microphone/accelerometer)
+* multiple (persisted) waveforms
+  * Various sources
+    * Folder (single or multiple)
+    * Zip file (single or multiple)
+    * remote folder or zip file (server filesystem or other blob storage -- e.g. AWS S3)
+    * DB
+  * Various formats
+
+Analytics component:
+* Lower level acoustic ones, useful for diagnosing raw data acquisition (e.g. volume, spectrums, and other acoustic features)
+* Higher level ones (e.g. anomaly and event detection scores)
+* Default component versus component "pushed" to device for particular use case and context
+* Analytics components can be "engineered" (e.g. physics/expert models) or "learned" from data (ML)
+* Customer may or may not have the ability to make there own analytics components
+
+Get results
+* Ability to acquire the output of analytics components
+  * internally, to be able to do visualizations
+  * externally, to enable the customer to use this output (e.g. notifications, decision system, etc.)
+* Visualize analytics
+  * different approaches needed for light data versus heavy (requires aggregation, filtering, and/or backend support)
+  * multi-channel time-series graphs
+     * different styles: Line, bar, vline, heatmap (possibly zoomable)
+  * without time component
+    * splatters (tsne, umap)
+    * density maps (based on tsne/umap stats)
+    * chordal graphs (for detection confusion matrices)
+    * tradeoff graphs (e.g. precision/recall or other classification metric pairs)
+  * ability to use visualizations for further exploration and annotation is key.
+    * create and annotate segment of time-series graph (e.g. dataset/context segmentation and train/test splits)
+    * create group channels and segments (big or small)
+
+In the following we'll describe a few apps in this space. 
 
 Refs:
 * [Multi-dimensional Time-series Visualization and exploration](https://github.com/otosense/oui/issues/13)
@@ -78,6 +121,8 @@ Create audio data collection, build and save models, run models on audio data, v
 
 
 ## Stored data
+
+**KeyFilterAndTrans**: Given the specification of source of files (or blobs of sorts -- such as folder(s), zip file(s), s3 bucket, etc.), the user is shown the list of keys (relative file paths) which they can then filter and transform using some GUI mapping of `dol.filt_iter` and `dol.wrap_kvs(key_of_id, id_of_key)`, viewing the results live. Large amount of keys should be handled gracefully. One instance of this would be regular expressions to match (and filter in) keys. 
 
 **WfTrans**: Create “waveform readers” that allow them to make audio collections and read this audio from various sources and formats.
 
