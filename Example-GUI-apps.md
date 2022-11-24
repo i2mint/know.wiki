@@ -137,6 +137,7 @@ Let's call this the "Get Audio Analytics" story, defined as:
 * Higher level ones (e.g. anomaly and event detection scores)
 * Default component versus component "pushed" to device for particular use case and context
 * Analytics components can be "engineered" (e.g. physics/expert models) or "learned" from data (ML)
+  * That taps in to another huge whole set of user stories we won't mention now
 * Customer may or may not have the ability to make there own analytics components
 
 ## Get results
